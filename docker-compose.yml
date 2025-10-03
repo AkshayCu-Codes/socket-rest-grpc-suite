@@ -1,0 +1,46 @@
+services:
+  socket-service:
+    build: ./socket-lab
+    container_name: socket-service
+    ports:
+      - "5001:5001"
+    networks:
+      - lab-net
+
+  rest-service:
+    build: ./rest-lab
+    container_name: rest-service
+    ports:
+      - "5002:5002"
+    networks:
+      - lab-net
+
+  grpc-service:
+    build: ./grpc_lab
+    container_name: grpc-service
+    working_dir: /app
+    volumes:
+      - ./grpc_lab:/app
+    environment:
+      - PYTHONPATH=/app
+    ports:
+      - "5003:5003"
+    networks:
+      - lab-net
+
+  test-runner:
+    build:
+      context: .
+      dockerfile: Dockerfile.test
+    depends_on:
+      - socket-service
+      - rest-service
+      - grpc-service
+    networks:
+      - lab-net
+    command: >
+      sh -c "python wait_for_services.py && pytest -v tests"
+
+networks:
+  lab-net:
+    driver: bridge

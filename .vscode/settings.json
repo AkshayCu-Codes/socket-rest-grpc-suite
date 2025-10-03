@@ -1,0 +1,8 @@
+{
+    "python.analysis.extraPaths": [
+        "./grpc-lab"
+    ],
+    "cursorpyright.analysis.extraPaths": [
+        "./grpc-lab"
+    ]
+}
